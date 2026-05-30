@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Charte SOLEIL D'AFRIK — orange soleil, navy logo, sable & terre */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-navy: #0a1628;
+  --brand-orange: #e86a00;
+  --brand-orange-hover: #c55a00;
+  --brand-sun: #ffd54f;
+  --brand-earth: #6b4423;
+  --brand-sand: #faf3ea;
+
+  --background: #faf3ea;
+  --background-top: #fff5e8;
+  --foreground: #1a1208;
+  --primary: var(--brand-orange);
+  --primary-hover: var(--brand-orange-hover);
+  --secondary: var(--brand-navy);
+  --secondary-hover: #152642;
+  --accent: var(--brand-sun);
+  --card: #fffdf9;
+  --muted: #6b5e52;
+  --border: #e8dcc8;
+  --ring: #e86a0033;
+}
+
+.dark {
+  --background: #0a1628;
+  --background-top: #0f1e38;
+  --foreground: #f5f0eb;
+  --primary: #ff8c33;
+  --primary-hover: #ff9f50;
+  --secondary: #ffd54f;
+  --secondary-hover: #ffe082;
+  --accent: #ffd54f;
+  --card: #122238;
+  --muted: #b8a99a;
+  --border: #243044;
+  --ring: #ff8c3333;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-accent: var(--accent);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-sun: var(--brand-sun);
+  --color-brand-sand: var(--brand-sand);
   --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-literata);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: linear-gradient(
+    180deg,
+    var(--background-top) 0%,
+    var(--background) 18rem,
+    var(--background) 100%
+  );
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.font-serif {
+  font-family: var(--font-literata), Georgia, serif;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.35s ease-out forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+.catalog-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.catalog-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* react-pdf */
+.react-pdf__Page__canvas {
+  display: block;
+  margin: 0 auto;
 }

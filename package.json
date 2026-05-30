@@ -3,23 +3,33 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 0.0.0.0 --port 3001",
+    "dev:network": "node scripts/dev-network.mjs",
+    "env:ip": "node scripts/sync-env-ip.mjs",
+    "postinstall": "node scripts/copy-pdf-worker.mjs",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3001 -H 0.0.0.0",
+    "start:local": "next start",
     "lint": "eslint"
   },
   "dependencies": {
     "next": "16.2.6",
+    "pdfjs-dist": "^4.8.69",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-pdf": "^9.2.1",
+    "recharts": "^3.8.1"
   },
   "devDependencies": {
+    "@serwist/turbopack": "^9.5.11",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "serwist": "^9.5.11",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
