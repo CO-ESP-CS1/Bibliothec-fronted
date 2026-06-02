@@ -43,7 +43,7 @@ export function Footer() {
     <footer className="mt-auto border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6">
             <Logo heightClass="h-10 sm:h-11" />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
               {SITE_DESCRIPTION}
@@ -51,23 +51,9 @@ export function Footer() {
             <p className="mt-3 text-xs font-medium text-primary/90">{SITE_TAGLINE}</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:col-span-1 lg:col-span-4">
+          <div className="grid grid-cols-2 gap-8 sm:col-span-1 lg:col-span-6">
             <FooterColumn title="Découvrir" links={FOOTER_NAV.decouvrir} />
             <FooterColumn title="Mon compte" links={FOOTER_NAV.compte} />
-          </div>
-
-          <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-foreground">
-              Paiement
-            </h3>
-            <div className="mt-4 rounded-xl border border-border bg-background/60 p-4">
-              <p className="text-sm leading-relaxed text-muted">
-                Règlement sécurisé via{" "}
-                <span className="font-medium text-foreground">Mobile Money</span>
-              </p>
-              <p className="mt-2 text-xs text-muted">MTN · Airtel · Congo-Brazzaville</p>
-              <p className="mt-3 text-xs text-muted">Devise : XAF</p>
-            </div>
           </div>
         </div>
       </div>

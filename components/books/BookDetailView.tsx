@@ -3,7 +3,7 @@
 import { BookCover } from "@/components/books/BookCover";
 import type { ReactNode } from "react";
 import type { LivrePublic } from "@/lib/types";
-import { AUTHOR_NAME } from "@/lib/author";
+import { displayLivreAuteur } from "@/lib/author";
 import { SITE_NAME } from "@/lib/brand";
 import { whatsAppPhysicalBookUrl } from "@/lib/whatsapp";
 import { formatDateShort, formatPrix } from "@/lib/utils";
@@ -155,11 +155,11 @@ export function BookDetailView({
               <p className="mt-1.5 text-sm text-muted">{livre.categorie.nom}</p>
             )}
             <p className="mt-2 text-sm font-medium text-primary">
-              {livre.auteur ? (
+              {livre.auteur?.trim() ? (
                 <span>{livre.auteur}</span>
               ) : (
                 <Link href="/auteur" className="hover:underline">
-                  {AUTHOR_NAME}
+                  {displayLivreAuteur(livre.auteur)}
                 </Link>
               )}
               <span className="text-muted font-normal">
@@ -242,14 +242,14 @@ export function BookDetailView({
             <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
               <dt className="text-muted">Auteur</dt>
               <dd>
-                {livre.auteur ? (
+                {livre.auteur?.trim() ? (
                   <span className="font-medium text-foreground text-right">{livre.auteur}</span>
                 ) : (
                   <Link
                     href="/auteur"
                     className="font-medium text-primary text-right hover:underline"
                   >
-                    {AUTHOR_NAME}
+                    {displayLivreAuteur(livre.auteur)}
                   </Link>
                 )}
               </dd>

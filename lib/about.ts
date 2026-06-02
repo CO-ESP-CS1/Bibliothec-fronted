@@ -66,7 +66,7 @@ export const ABOUT = {
       paragraphs: [
         "Le système est conçu et réalisé par IgniteX™ pour SOLEIL D'AFRIK ÉDITIONS, avec une architecture orientée performance, sécurité et expérience mobile.",
         "Marque déposée sous l'égide de PEJOSOFT CORPORATION, JM TECHNOLOGIES et Vivaldi BKT.",
-        `Contact technique : ${CONTACT_EMAILS.support} · +242 06 667 05 02 (WhatsApp).`,
+        `Contact IgniteX™ : ${CONTACT_EMAILS.ignitex}`,
         "Disponibilité : assistance technique du lundi au samedi pour l'exploitation de la plateforme.",
       ],
     },
@@ -75,9 +75,9 @@ export const ABOUT = {
       label: "Contact",
       title: "Nous contacter",
       paragraphs: [
-        `Pour toute demande éditoriale, commerciale ou générale concernant ${AUTHOR.name}, écrivez à ${CONTACT_EMAILS.company}.`,
+        `Pour nous contacter (demandes éditoriales, commerciales ou générales) : ${CONTACT_EMAILS.company}.`,
         `Pour contacter directement ${AUTHOR_NAME} : ${CONTACT_EMAILS.author}.`,
-        `Pour l'assistance technique de la plateforme : ${CONTACT_EMAILS.support}.`,
+        `Pour l'assistance technique IgniteX™ : ${CONTACT_EMAILS.ignitex}.`,
       ],
     },
     {

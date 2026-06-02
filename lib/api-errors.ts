@@ -93,6 +93,9 @@ export function toUserFriendlyError(raw: string, status?: number): string {
   if (status === 409) {
     return "Cette action n'est pas possible dans l'état actuel.";
   }
+  if (status === 429) {
+    return "Compte temporairement inaccessible. Patientez avant de réessayer.";
+  }
   if (status === 400) {
     return "Les informations saisies ne sont pas valides. Vérifiez le formulaire.";
   }

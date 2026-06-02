@@ -70,6 +70,11 @@ export function AboutContent() {
                   Biographie de {AUTHOR_NAME}
                 </Button>
               </Link>
+              <Link href="/contacter">
+                <Button variant="ghost" className="w-full border border-border">
+                  Nous contacter
+                </Button>
+              </Link>
             </div>
           </aside>
 

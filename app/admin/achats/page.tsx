@@ -7,7 +7,14 @@ import { Spinner } from "@/components/ui/Spinner";
 import { adminApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { AdminAchat } from "@/lib/types";
-import { formatDateShort, formatPrix, statutColor, statutLabel } from "@/lib/utils";
+import {
+  formatDateShort,
+  formatPrix,
+  statutColor,
+  statutLabel,
+  typePaiementLabel,
+} from "@/lib/utils";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 export default function AdminAchatsPage() {
@@ -27,6 +34,8 @@ export default function AdminAchatsPage() {
         a.utilisateur.email,
         a.statut,
         a.devise,
+        a.typePaiement,
+        a.operateur,
       ]
         .join(" ")
         .toLowerCase()
@@ -69,8 +78,10 @@ export default function AdminAchatsPage() {
               <th className="px-4 py-3">Livre</th>
               <th className="px-4 py-3 hidden md:table-cell">Utilisateur</th>
               <th className="px-4 py-3">Montant</th>
+              <th className="px-4 py-3 hidden lg:table-cell">Type</th>
               <th className="px-4 py-3">Statut</th>
               <th className="px-4 py-3 hidden sm:table-cell">Date</th>
+              <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody>
@@ -83,17 +94,31 @@ export default function AdminAchatsPage() {
                   <span className="text-xs">{a.utilisateur.email}</span>
                 </td>
                 <td className="px-4 py-3">{formatPrix(a.montant, a.devise)}</td>
+                <td className="px-4 py-3 hidden lg:table-cell text-muted text-xs">
+                  {typePaiementLabel(a.typePaiement)}
+                </td>
                 <td className="px-4 py-3">
                   <Badge className={statutColor(a.statut)}>{statutLabel(a.statut)}</Badge>
+                  {a.statut === "PAIEMENT_SOUMIS" && (
+                    <span className="ml-1 text-xs text-blue-600">à valider</span>
+                  )}
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell text-muted">
                   {formatDateShort(a.createdAt)}
+                </td>
+                <td className="px-4 py-3">
+                  <Link
+                    href={`/admin/achats/${a.id}`}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    Détail
+                  </Link>
                 </td>
               </tr>
             ))}
             {filteredAchats.length === 0 && (
               <tr className="border-t border-border">
-                <td className="px-4 py-8 text-center text-muted" colSpan={5}>
+                <td className="px-4 py-8 text-center text-muted" colSpan={7}>
                   Aucun achat ne correspond à la recherche.
                 </td>
               </tr>

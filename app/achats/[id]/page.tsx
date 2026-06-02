@@ -1,6 +1,8 @@
 "use client";
 
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { CoordonneesBancairesCard } from "@/components/achats/CoordonneesBancairesCard";
+import { EnSavoirPlusPaiementButton } from "@/components/achats/PaiementInternationalGuide";
 import { BookCover } from "@/components/books/BookCover";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -41,7 +43,9 @@ function AchatStatutContent() {
   }, [refresh]);
 
   useEffect(() => {
-    if (!achat || achat.statut !== "EN_ATTENTE") return;
+    if (!achat || achat.typePaiement !== "INTERNE" || achat.statut !== "EN_ATTENTE") {
+      return;
+    }
 
     pollRef.current = setInterval(async () => {
       const statut = await refresh();
@@ -53,7 +57,7 @@ function AchatStatutContent() {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, [achat?.statut, refresh]);
+  }, [achat?.statut, achat?.typePaiement, refresh]);
 
   async function handleSimuler() {
     if (!token || !id) return;
@@ -62,7 +66,11 @@ function AchatStatutContent() {
       await achatsApi.confirmerSimulation(token, id);
       await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Simulation impossible (PAWAPAY_MODE=simulate requis)");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Simulation impossible (PAWAPAY_MODE=simulate requis)",
+      );
     } finally {
       setSimulating(false);
     }
@@ -80,16 +88,22 @@ function AchatStatutContent() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <Alert variant="error">{error}</Alert>
-        <Link href="/" className="mt-4 inline-block"><Button variant="secondary">Catalogue</Button></Link>
+        <Link href="/" className="mt-4 inline-block">
+          <Button variant="secondary">Catalogue</Button>
+        </Link>
       </div>
     );
   }
 
   if (!achat) return null;
 
+  const isExterne = achat.typePaiement === "EXTERNE";
+
   return (
     <div className="max-w-lg mx-auto px-4 py-8 sm:py-12">
-      <h1 className="font-serif text-2xl font-bold text-primary mb-6">Statut de l&apos;achat</h1>
+      <h1 className="font-serif text-2xl font-bold text-primary mb-6">
+        {isExterne ? "Commande internationale" : "Statut de l'achat"}
+      </h1>
 
       <div className="bg-card rounded-2xl border border-border p-6 shadow-sm animate-fade-in">
         <div className="flex gap-4 mb-6">
@@ -112,10 +126,41 @@ function AchatStatutContent() {
           </div>
         </div>
 
-        {achat.statut === "EN_ATTENTE" && (
+        {isExterne && achat.statut === "EN_ATTENTE" && achat.coordonneesBancaires && (
           <>
             <Alert variant="warning" className="mb-4">
-              <span className="animate-pulse-soft">En attente de confirmation du paiement Mobile Money...</span>
+              Effectuez le virement puis soumettez votre preuve. Validation sous 24 h en
+              moyenne — nous vous tiendrons informé.
+            </Alert>
+            <CoordonneesBancairesCard
+              coords={achat.coordonneesBancaires}
+              referenceCommande={achat.referenceCommande}
+              montantLabel={`À virer : ${formatPrix(achat.montant, achat.devise)}`}
+            />
+            <div className="mt-3">
+              <EnSavoirPlusPaiementButton
+                referenceCommande={achat.referenceCommande}
+              />
+            </div>
+            <Link href={`/achats/${achat.id}/preuve`} className="block mt-4">
+              <Button className="w-full">J&apos;ai payé — soumettre la preuve</Button>
+            </Link>
+          </>
+        )}
+
+        {isExterne && achat.statut === "PAIEMENT_SOUMIS" && (
+          <Alert variant="info" className="mb-4">
+            Preuve reçue. Notre équipe vérifie votre paiement (délai habituel : 24 h).
+            Vous serez notifié dès validation.
+          </Alert>
+        )}
+
+        {!isExterne && achat.statut === "EN_ATTENTE" && (
+          <>
+            <Alert variant="warning" className="mb-4">
+              <span className="animate-pulse-soft">
+                En attente de confirmation du paiement Mobile Money...
+              </span>
             </Alert>
             <Button
               variant="accent"
@@ -139,7 +184,10 @@ function AchatStatutContent() {
 
         {achat.statut === "ECHEC" && (
           <Alert variant="error" className="mb-4">
-            Le paiement a échoué. Veuillez réessayer.
+            {achat.motifRefus ??
+              (isExterne
+                ? "Le paiement a été refusé. Vous pouvez passer une nouvelle commande."
+                : "Le paiement a échoué. Veuillez réessayer.")}
           </Alert>
         )}
 
@@ -151,9 +199,23 @@ function AchatStatutContent() {
               Ma bibliothèque
             </Button>
           )}
+          {isExterne && achat.statut === "ECHEC" && (
+            <Link href={`/livres/${achat.livre.id}`} className="flex-1">
+              <Button className="w-full">Nouvelle commande</Button>
+            </Link>
+          )}
           <Link href={`/livres/${achat.livre.id}`} className="flex-1">
-            <Button variant="secondary" className="w-full">Voir le livre</Button>
+            <Button variant="secondary" className="w-full">
+              Voir le livre
+            </Button>
           </Link>
+          {isExterne && (
+            <Link href="/paiements-en-attente" className="flex-1">
+              <Button variant="ghost" className="w-full">
+                Mes paiements en attente
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     </div>

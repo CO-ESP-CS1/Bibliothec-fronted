@@ -1,7 +1,13 @@
 export type Role = "USER" | "ADMIN";
 export type LivreFormat = "PDF" | "EPUB" | "MOBI";
 export type LivreStatut = "PUBLIE" | "ARCHIVE";
-export type AchatStatut = "EN_ATTENTE" | "SUCCES" | "ECHEC";
+export type AchatStatut = "EN_ATTENTE" | "PAIEMENT_SOUMIS" | "SUCCES" | "ECHEC";
+export type TypePaiement = "INTERNE" | "EXTERNE";
+export type NotificationType =
+  | "PAIEMENT_SOUMIS"
+  | "PAIEMENT_VALIDE"
+  | "PAIEMENT_REFUSE"
+  | "COMPTE_SUPPRIME";
 
 export interface Utilisateur {
   id: string;
@@ -70,16 +76,91 @@ export interface OperateursResponse {
 export interface InitierAchatResponse {
   achatId: string;
   depositId: string;
+  typePaiement?: TypePaiement;
   statut: AchatStatut;
   message: string;
 }
 
-export interface AchatStatutResponse {
-  id: string;
+export interface CoordonneesBancaires {
+  beneficiaire: string;
+  nomBanque: string;
+  iban: string;
+  bicSwift: string;
+  adresseBanque: string;
+  instructions: string;
+  referencePrefix: string;
+  delaiValidationHeures: number;
+}
+
+export interface DeviseOption {
+  code: string;
+  label: string;
+  symbole: string;
+}
+
+export interface IndicatifOption {
+  code: string;
+  label: string;
+}
+
+export interface InitierAchatExterneResponse {
+  achatId: string;
+  typePaiement: TypePaiement;
   statut: AchatStatut;
   montant: number;
   devise: string;
   livre: { id: string; titre: string; couvertureUrl: string | null };
+  coordonneesBancaires: CoordonneesBancaires;
+  referenceCommande: string;
+  message: string;
+}
+
+export interface SoumissionPaiementResume {
+  refTransaction: string;
+  nomBanque: string;
+  montantDeclare: number;
+  deviseDeclare: string;
+  datePaiement: string;
+  preuveUrl1: string;
+  preuveUrl2: string | null;
+  telephoneIndicatif: string | null;
+  telephoneNumero: string | null;
+  createdAt: string;
+}
+
+export interface AchatStatutResponse {
+  id: string;
+  typePaiement: TypePaiement;
+  statut: AchatStatut;
+  montant: number;
+  devise: string;
+  livre: { id: string; titre: string; couvertureUrl: string | null };
+  motifRefus: string | null;
+  createdAt: string;
+  soumissionPaiement: SoumissionPaiementResume | null;
+  coordonneesBancaires?: CoordonneesBancaires;
+  referenceCommande?: string;
+}
+
+export interface AchatExterneEnAttente {
+  id: string;
+  statut: AchatStatut;
+  montant: number;
+  devise: string;
+  createdAt: string;
+  livre: { id: string; titre: string; couvertureUrl: string | null };
+  preuveSoumise: boolean;
+  motifRefus: string | null;
+}
+
+export interface Notification {
+  id: string;
+  type: NotificationType;
+  titre: string;
+  message: string;
+  lien: string | null;
+  achatId: string | null;
+  lu: boolean;
   createdAt: string;
 }
 
@@ -124,17 +205,32 @@ export interface AdminStats {
 
 export interface AdminLivre extends LivrePublic {
   fichierUrl?: string;
+  deletedAt?: string | null;
   _count?: { achats: number };
 }
 
 export interface AdminAchat {
   id: string;
   statut: AchatStatut;
+  typePaiement: TypePaiement;
   montant: number;
   devise: string;
+  operateur: string;
+  motifRefus: string | null;
   createdAt: string;
   utilisateur: { id: string; nom: string; prenom: string; email: string };
   livre: { id: string; titre: string };
+  soumissionPaiement: { id: string; createdAt: string } | null;
+}
+
+export interface AdminAchatDetail extends Omit<AdminAchat, "soumissionPaiement"> {
+  numeroTelephone: string | null;
+  refTransaction: string | null;
+  soumissionPaiement: SoumissionPaiementResume | null;
+  revalidation?: {
+    eligible: boolean;
+    raison: string | null;
+  };
 }
 
 export interface AdminUtilisateur {

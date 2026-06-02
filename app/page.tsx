@@ -13,6 +13,7 @@ import {
   fetchAllLivres,
   livresToSections,
 } from "@/lib/catalogue-sections";
+import { filterLivresBySearch } from "@/lib/search";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import type { Categorie, LivrePublic, Pagination } from "@/lib/types";
@@ -109,7 +110,8 @@ export default function HomePage() {
     setLoading(true);
     setError("");
     try {
-      const livres = await fetchAllLivres({ recherche: recherche.trim() });
+      const allLivres = await fetchAllLivres();
+      const livres = filterLivresBySearch(allLivres, recherche.trim());
       setSearchResults(livres);
       setSearchSections(
         livresToSections(

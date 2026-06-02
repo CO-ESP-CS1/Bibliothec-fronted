@@ -10,13 +10,20 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "../ui/Button";
 import { ConfirmModal } from "../ui/ConfirmModal";
+import { NotificationBell } from "./NotificationBell";
 
 const navLinks = [
-  { href: "/", label: "Catalogue" },
+  { href: "/", label: "Accueil" },
   { href: "/a-propos", label: "À propos" },
   { href: "/auteur", label: "Auteur" },
   { href: "/bibliotheque", label: "Ma bibliothèque", auth: true },
+  { href: "/paiements-en-attente", label: "Paiements en attente", auth: true },
 ];
+
+function isNavLinkActive(href: string, pathname: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function Header() {
   const { user, loading, logout, isAdmin } = useAuth();
@@ -46,7 +53,7 @@ export function Header() {
                   href={link.href}
                   className={cn(
                     "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-                    pathname === link.href
+                    isNavLinkActive(link.href, pathname)
                       ? "bg-primary/10 text-primary"
                       : "text-muted hover:text-foreground hover:bg-background",
                   )}
@@ -91,6 +98,7 @@ export function Header() {
               <div className="size-8 rounded-full bg-border animate-pulse" />
             ) : user ? (
               <>
+                <NotificationBell />
                 {!isOnline && (
                   <span className="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded-full border border-amber-200">
                     Hors ligne
@@ -121,6 +129,7 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-1 md:hidden">
+            {user && <NotificationBell />}
             <button
               type="button"
               className="p-2 rounded-lg hover:bg-background text-muted hover:text-foreground transition-colors"
@@ -163,21 +172,56 @@ export function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="px-4 py-3 rounded-lg text-sm font-medium hover:bg-background"
+                  className={cn(
+                    "px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+                    isNavLinkActive(link.href, pathname)
+                      ? "bg-primary/10 text-primary"
+                      : "text-muted hover:text-foreground hover:bg-background",
+                  )}
                 >
                   {link.label}
                 </Link>
               );
             })}
             {isAdmin && (
-              <Link href="/admin" onClick={() => setMenuOpen(false)} className="px-4 py-3 rounded-lg text-sm font-medium">
+              <Link
+                href="/admin"
+                onClick={() => setMenuOpen(false)}
+                className={cn(
+                  "px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+                  pathname.startsWith("/admin")
+                    ? "bg-brand-navy/10 text-brand-navy dark:bg-brand-sun/15 dark:text-brand-sun"
+                    : "text-muted hover:text-foreground hover:bg-background",
+                )}
+              >
                 Administration
               </Link>
             )}
             <hr className="border-border my-2" />
             {user ? (
               <>
-                <Link href="/profil" onClick={() => setMenuOpen(false)} className="px-4 py-3 text-sm">
+                <Link
+                  href="/notifications"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "px-4 py-3 text-sm flex items-center gap-2 rounded-lg transition-colors",
+                    isNavLinkActive("/notifications", pathname)
+                      ? "bg-primary/10 text-primary font-medium"
+                      : "text-muted hover:text-foreground hover:bg-background",
+                  )}
+                >
+                  Notifications
+                </Link>
+                <Link
+                  href="/profil"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "px-4 py-3 text-sm rounded-lg transition-colors",
+                    isNavLinkActive("/profil", pathname)
+                      ? "bg-primary/10 text-primary font-medium"
+                      : "text-muted hover:text-foreground hover:bg-background",
+                  )}
+                >
                   Mon profil
                 </Link>
                 <button

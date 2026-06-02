@@ -5,14 +5,21 @@ import type {
   AdminLivre,
   AdminStats,
   AdminUtilisateur,
+  AchatExterneEnAttente,
   AchatStatutResponse,
+  AdminAchatDetail,
   AuthResponse,
   BibliothequeItem,
   CatalogueResponse,
   Categorie,
+  CoordonneesBancaires,
+  DeviseOption,
+  IndicatifOption,
+  InitierAchatExterneResponse,
   InitierAchatResponse,
   LienLectureResponse,
   LivrePublic,
+  Notification,
   OperateursResponse,
   Utilisateur,
 } from "./types";
@@ -25,26 +32,45 @@ export function lectureFichierUrl(lectureToken: string): string {
 }
 
 export class ApiError extends Error {
+  lockedUntil?: string;
+  remainingAttempts?: number;
+
   constructor(
     public status: number,
     message: string,
+    lockedUntil?: string,
+    remainingAttempts?: number,
   ) {
     super(message);
     this.name = "ApiError";
+    this.lockedUntil = lockedUntil;
+    this.remainingAttempts = remainingAttempts;
   }
 }
 
-async function parseError(res: Response): Promise<string> {
+async function parseError(
+  res: Response,
+): Promise<{ message: string; lockedUntil?: string; remainingAttempts?: number }> {
   let raw = "";
+  let lockedUntil: string | undefined;
+  let remainingAttempts: number | undefined;
   try {
     const body = await res.json();
     if (typeof body.message === "string") raw = body.message;
     else if (Array.isArray(body.message)) raw = body.message.join(", ");
     else raw = JSON.stringify(body);
+    if (typeof body.lockedUntil === "string") lockedUntil = body.lockedUntil;
+    if (typeof body.remainingAttempts === "number") {
+      remainingAttempts = body.remainingAttempts;
+    }
   } catch {
     raw = res.statusText || "";
   }
-  return toUserFriendlyError(raw, res.status);
+  return {
+    message: toUserFriendlyError(raw, res.status),
+    lockedUntil,
+    remainingAttempts,
+  };
 }
 
 export async function apiFetch<T>(
@@ -64,7 +90,8 @@ export async function apiFetch<T>(
   const res = await fetch(`${API_URL}${path}`, { ...init, headers });
 
   if (!res.ok) {
-    throw new ApiError(res.status, await parseError(res));
+    const { message, lockedUntil, remainingAttempts } = await parseError(res);
+    throw new ApiError(res.status, message, lockedUntil, remainingAttempts);
   }
 
   if (res.status === 204) return undefined as T;
@@ -169,6 +196,13 @@ export const authApi = {
       token,
       body: JSON.stringify(data),
     }),
+
+  supprimerCompte: (token: string, data: { motif: string }) =>
+    apiFetch<{ message: string }>("/auth/compte", {
+      method: "DELETE",
+      token,
+      body: JSON.stringify(data),
+    }),
 };
 
 // ——— Catalogue ———
@@ -200,6 +234,20 @@ export const pawapayApi = {
 
 // ——— Achats ———
 export const achatsApi = {
+  devises: (token: string) =>
+    apiFetch<{ devises: DeviseOption[] }>("/achats/meta/devises", { token }),
+
+  indicatifsTelephone: (token: string) =>
+    apiFetch<{ indicatifs: IndicatifOption[] }>(
+      "/achats/meta/indicatifs-telephone",
+      { token },
+    ),
+
+  coordonneesBancaires: (token: string) =>
+    apiFetch<CoordonneesBancaires>("/achats/meta/coordonnees-bancaires", {
+      token,
+    }),
+
   initier: (
     token: string,
     data: { livreId: string; numeroTelephone: string; operateur?: string },
@@ -210,17 +258,59 @@ export const achatsApi = {
       body: JSON.stringify(data),
     }),
 
+  initierExterne: (token: string, data: { livreId: string }) =>
+    apiFetch<InitierAchatExterneResponse>("/achats/externe", {
+      method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  externesEnAttente: (token: string) =>
+    apiFetch<AchatExterneEnAttente[]>("/achats/externes/en-attente", { token }),
+
   bibliotheque: (token: string) =>
     apiFetch<BibliothequeItem[]>("/achats/bibliotheque", { token }),
 
   statut: (token: string, id: string) =>
     apiFetch<AchatStatutResponse>(`/achats/${id}`, { token }),
 
+  soumettrePreuve: (
+    token: string,
+    achatId: string,
+    formData: FormData,
+    options?: { onUploadProgress?: (percent: number) => void; signal?: AbortSignal },
+  ) =>
+    uploadFormData<{ achatId: string; statut: string; message: string }>(
+      `/achats/${achatId}/soumettre-preuve`,
+      { token, formData, ...options },
+    ),
+
   confirmerSimulation: (token: string, id: string) =>
     apiFetch<{ traite: boolean; statut?: string; raison?: string }>(
       `/achats/${id}/confirmer-simulation`,
       { method: "POST", token },
     ),
+};
+
+// ——— Notifications ———
+export const notificationsApi = {
+  lister: (token: string) =>
+    apiFetch<Notification[]>("/notifications", { token }),
+
+  nonLuesCount: (token: string) =>
+    apiFetch<{ count: number }>("/notifications/non-lues/count", { token }),
+
+  marquerLue: (token: string, id: string) =>
+    apiFetch<Notification | null>(`/notifications/${id}/lu`, {
+      method: "PATCH",
+      token,
+    }),
+
+  marquerToutesLues: (token: string) =>
+    apiFetch<{ message: string }>("/notifications/marquer-toutes-lues", {
+      method: "POST",
+      token,
+    }),
 };
 
 // ——— Lecture ———
@@ -245,6 +335,35 @@ export const adminApi = {
 
   achats: (token: string) =>
     apiFetch<AdminAchat[]>("/admin/achats", { token }),
+
+  achatDetail: (token: string, id: string) =>
+    apiFetch<AdminAchatDetail>(`/admin/achats/${id}`, { token }),
+
+  validerPaiement: (token: string, id: string) =>
+    apiFetch<{ message: string; statut: string }>(
+      `/admin/achats/${id}/valider-paiement`,
+      { method: "POST", token },
+    ),
+
+  refuserPaiement: (token: string, id: string, motif?: string) =>
+    apiFetch<{ message: string; statut: string }>(
+      `/admin/achats/${id}/refuser-paiement`,
+      {
+        method: "POST",
+        token,
+        body: JSON.stringify({ motif }),
+      },
+    ),
+
+  revaliderPaiement: (token: string, id: string, motDePasseAdmin: string) =>
+    apiFetch<{ message: string; statut: string }>(
+      `/admin/achats/${id}/revalider-paiement`,
+      {
+        method: "POST",
+        token,
+        body: JSON.stringify({ motDePasseAdmin }),
+      },
+    ),
 
   livres: (token: string) =>
     apiFetch<AdminLivre[]>("/admin/livres", { token }),
@@ -277,6 +396,12 @@ export const adminApi = {
   archiverLivre: (token: string, id: string) =>
     apiFetch<{ message: string }>(`/admin/livres/${id}`, {
       method: "DELETE",
+      token,
+    }),
+
+  desarchiverLivre: (token: string, id: string) =>
+    apiFetch<{ message: string }>(`/admin/livres/${id}/desarchiver`, {
+      method: "POST",
       token,
     }),
 

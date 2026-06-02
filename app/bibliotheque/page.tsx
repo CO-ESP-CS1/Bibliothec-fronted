@@ -33,6 +33,8 @@ import { useOfflineBookIds } from "@/lib/use-offline-books";
 
 import { useOnlineStatus } from "@/lib/use-online-status";
 import { SITE_NAME } from "@/lib/brand";
+import { displayLivreAuteur, AUTHOR_NAME } from "@/lib/author";
+import { filterBibliothequeBySearch } from "@/lib/search";
 
 import type { BibliothequeItem } from "@/lib/types";
 
@@ -262,11 +264,7 @@ function BibliothequeContent() {
     const source = isOnline
       ? items
       : items.filter((item) => offlineIds.has(item.livre.id));
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return source;
-    return source.filter((item) =>
-      item.livre.titre.toLowerCase().includes(normalized),
-    );
+    return filterBibliothequeBySearch(source, query, AUTHOR_NAME);
   }, [items, isOnline, offlineIds, query]);
 
 
@@ -290,7 +288,7 @@ function BibliothequeContent() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher un livre par nom"
+          placeholder="Rechercher par titre, auteur, catégorie…"
           aria-label="Rechercher un livre"
         />
       </div>
@@ -390,7 +388,7 @@ function BibliothequeContent() {
                     </h2>
                     <p className="mt-1 text-sm leading-snug">
                       <span className="block break-words font-semibold text-primary sm:inline">
-                        {item.livre.auteur ?? "Auteur inconnu"}
+                        {displayLivreAuteur(item.livre.auteur)}
                       </span>
                       <span className="block break-words text-muted sm:inline"> · {item.livre.format} · {SITE_NAME}</span>
                     </p>

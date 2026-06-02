@@ -5,6 +5,12 @@ import { CONTACT_EMAILS } from "./brand";
 /** Forme utilisée dans les phrases (ex. « de Bernard Ossete Obela »). */
 export const AUTHOR_NAME = "Bernard Ossete Obela";
 
+/** Nom affiché lorsqu'aucun auteur n'est renseigné sur le livre. */
+export function displayLivreAuteur(auteur?: string | null): string {
+  const trimmed = auteur?.trim();
+  return trimmed || AUTHOR_NAME;
+}
+
 export const AUTHOR_PHOTOS = [
   { src: "/author/ossete-1.png", alt: "Bernard Ossete Obela — portrait 1" },
   { src: "/author/ossete-2.png", alt: "Bernard Ossete Obela — portrait 2" },

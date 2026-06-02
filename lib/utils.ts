@@ -48,9 +48,10 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
 
 export function statutLabel(statut: string): string {
   const map: Record<string, string> = {
-    EN_ATTENTE: "En attente",
-    SUCCES: "Réussi",
-    ECHEC: "Échoué",
+    EN_ATTENTE: "En attente de paiement",
+    PAIEMENT_SOUMIS: "Preuve soumise",
+    SUCCES: "Payé",
+    ECHEC: "Refusé / échoué",
     PUBLIE: "Publié",
     ARCHIVE: "Archivé",
   };
@@ -60,10 +61,15 @@ export function statutLabel(statut: string): string {
 export function statutColor(statut: string): string {
   const map: Record<string, string> = {
     EN_ATTENTE: "bg-amber-100 text-amber-800",
+    PAIEMENT_SOUMIS: "bg-blue-100 text-blue-800",
     SUCCES: "bg-emerald-100 text-emerald-800",
     ECHEC: "bg-red-100 text-red-800",
     PUBLIE: "bg-emerald-100 text-emerald-800",
     ARCHIVE: "bg-zinc-100 text-zinc-600",
   };
   return map[statut] ?? "bg-zinc-100 text-zinc-600";
+}
+
+export function typePaiementLabel(type: string): string {
+  return type === "EXTERNE" ? "Virement international" : "Mobile Money";
 }
