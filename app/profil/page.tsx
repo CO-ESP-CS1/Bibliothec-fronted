@@ -5,16 +5,50 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Input } from "@/components/ui/Input";
+import { authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/use-online-status";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 function ProfilContent() {
-  const { user, logout, isOfflineSession, isAdmin } = useAuth();
+  const { user, token, logout, refreshUser, isOfflineSession, isAdmin } = useAuth();
   const isOnline = useOnlineStatus();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [nom, setNom] = useState("");
+  const [prenom, setPrenom] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [profileSuccess, setProfileSuccess] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setNom(user.nom);
+      setPrenom(user.prenom);
+    }
+  }, [user]);
+
+  async function handleProfilSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!token || !isOnline) return;
+    setSaving(true);
+    setProfileError("");
+    setProfileSuccess("");
+    try {
+      await authApi.modifierProfil(token, {
+        nom: nom.trim(),
+        prenom: prenom.trim(),
+      });
+      await refreshUser();
+      setProfileSuccess("Votre nom et prénom ont été mis à jour.");
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : "Erreur");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (!user) return null;
 
@@ -46,6 +80,34 @@ function ProfilContent() {
         {user.derniereConnexion && (
           <p className="text-sm text-muted">Dernière connexion : {formatDate(user.derniereConnexion)}</p>
         )}
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border p-6 mb-6 shadow-sm">
+        <h3 className="font-semibold mb-1">Identité</h3>
+        <p className="text-sm text-muted mb-4">
+          Modifiez votre nom et prénom affichés sur votre compte.
+        </p>
+        <form onSubmit={handleProfilSubmit} className="flex flex-col gap-4">
+          <Input
+            label="Prénom *"
+            value={prenom}
+            onChange={(e) => setPrenom(e.target.value)}
+            required
+            disabled={!isOnline}
+          />
+          <Input
+            label="Nom *"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            required
+            disabled={!isOnline}
+          />
+          {profileError && <Alert variant="error">{profileError}</Alert>}
+          {profileSuccess && <Alert variant="success">{profileSuccess}</Alert>}
+          <Button type="submit" loading={saving} disabled={!isOnline}>
+            Enregistrer
+          </Button>
+        </form>
       </div>
 
       <div className="bg-card rounded-2xl border border-border p-6 mb-6 shadow-sm">

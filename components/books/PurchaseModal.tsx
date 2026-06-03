@@ -137,8 +137,7 @@ export function PurchaseModal({ livre, onClose }: PurchaseModalProps) {
         {step === "choix" && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-foreground">
-              Pouvez-vous payer par <strong>MTN</strong> ou <strong>Airtel</strong>{" "}
-              Mobile Money (Congo) ?
+              Pouvez-vous payer par <strong>Mobile Money</strong> (MTN ou Airtel) ?
             </p>
             <Button className="w-full" onClick={() => setStep("mobile")}>
               Oui — Mobile Money
@@ -165,7 +164,7 @@ export function PurchaseModal({ livre, onClose }: PurchaseModalProps) {
             ) : (
               <form onSubmit={handleMobileSubmit} className="flex flex-col gap-4">
                 <Alert variant="info">
-                  Paiement Mobile Money ({operateurs.pays}) — {operateurs.devise}
+                  Paiement Mobile Money — {operateurs.devise}
                 </Alert>
 
                 <Select

@@ -558,43 +558,57 @@ export default function AdminLivresPage() {
 
                     <td className="px-4 py-3 text-right">
 
-                      {isArchived ? (
+                      <div className="flex flex-wrap justify-end gap-2">
 
-                        <Button
+                        <Link href={`/admin/livres/${livre.id}`}>
 
-                          variant="secondary"
+                          <Button variant="secondary" size="sm">
 
-                          size="sm"
+                            Modifier
 
-                          loading={restoring === livre.id}
+                          </Button>
 
-                          onClick={() => setRestoreTarget(livre)}
+                        </Link>
 
-                        >
+                        {isArchived ? (
 
-                          Désarchiver
+                          <Button
 
-                        </Button>
+                            variant="secondary"
 
-                      ) : (
+                            size="sm"
 
-                        <Button
+                            loading={restoring === livre.id}
 
-                          variant="danger"
+                            onClick={() => setRestoreTarget(livre)}
 
-                          size="sm"
+                          >
 
-                          loading={archiving === livre.id}
+                            Désarchiver
 
-                          onClick={() => setArchiveTarget(livre)}
+                          </Button>
 
-                        >
+                        ) : (
 
-                          Archiver
+                          <Button
 
-                        </Button>
+                            variant="danger"
 
-                      )}
+                            size="sm"
+
+                            loading={archiving === livre.id}
+
+                            onClick={() => setArchiveTarget(livre)}
+
+                          >
+
+                            Archiver
+
+                          </Button>
+
+                        )}
+
+                      </div>
 
                     </td>
 

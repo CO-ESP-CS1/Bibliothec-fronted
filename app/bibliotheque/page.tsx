@@ -3,6 +3,7 @@
 
 
 import { AuthGuard } from "@/components/auth/AuthGuard";
+import { EnSavoirPlusBibliothequeButton } from "@/components/bibliotheque/MaBibliothequeGuide";
 import { BookCover } from "@/components/books/BookCover";
 
 import { Alert } from "@/components/ui/Alert";
@@ -275,7 +276,7 @@ function BibliothequeContent() {
 
       <h1 className="font-serif text-3xl font-bold text-primary mb-2">Ma bibliothèque</h1>
 
-      <p className="text-muted mb-4">
+      <p className="text-muted mb-2">
 
         {isOnline
 
@@ -284,6 +285,9 @@ function BibliothequeContent() {
           : "Mode hors ligne — vos livres enregistrés sur cet appareil."}
 
       </p>
+      <div className="mb-4">
+        <EnSavoirPlusBibliothequeButton />
+      </div>
       <div className="mb-6">
         <Input
           value={query}

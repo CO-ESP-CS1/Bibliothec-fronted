@@ -104,15 +104,16 @@ export function uploadFormData<T>(
   options: {
     token: string;
     formData: FormData;
+    method?: "POST" | "PATCH";
     onUploadProgress?: (percent: number) => void;
     signal?: AbortSignal;
   },
 ): Promise<T> {
-  const { token, formData, onUploadProgress, signal } = options;
+  const { token, formData, method = "POST", onUploadProgress, signal } = options;
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_URL}${path}`);
+    xhr.open(method, `${API_URL}${path}`);
     xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.responseType = "json";
 
@@ -186,6 +187,16 @@ export const authApi = {
 
   moi: (token: string) =>
     apiFetch<Utilisateur>("/auth/moi", { token }),
+
+  modifierProfil: (
+    token: string,
+    data: { nom: string; prenom: string },
+  ) =>
+    apiFetch<Utilisateur>("/auth/profil", {
+      method: "PATCH",
+      token,
+      body: JSON.stringify(data),
+    }),
 
   changerMotDePasse: (
     token: string,
@@ -368,6 +379,9 @@ export const adminApi = {
   livres: (token: string) =>
     apiFetch<AdminLivre[]>("/admin/livres", { token }),
 
+  detailLivre: (token: string, id: string) =>
+    apiFetch<AdminLivre>(`/admin/livres/${id}`, { token }),
+
   creerLivre: (
     token: string,
     formData: FormData,
@@ -386,11 +400,24 @@ export const adminApi = {
       signal: options?.signal,
     }),
 
-  modifierLivre: (token: string, id: string, data: Record<string, unknown>) =>
-    apiFetch<AdminLivre>(`/admin/livres/${id}`, {
-      method: "PATCH",
+  modifierLivre: (
+    token: string,
+    id: string,
+    formData: FormData,
+    options?: { onUploadProgress?: (percent: number) => void; signal?: AbortSignal },
+  ) =>
+    uploadFormData<{
+      id: string;
+      titre: string;
+      prix: number;
+      statut: string;
+      couvertureUrl: string | null;
+    }>(`/admin/livres/${id}`, {
       token,
-      body: JSON.stringify(data),
+      formData,
+      method: "PATCH",
+      onUploadProgress: options?.onUploadProgress,
+      signal: options?.signal,
     }),
 
   archiverLivre: (token: string, id: string) =>
@@ -411,6 +438,17 @@ export const adminApi = {
   ) =>
     apiFetch<Categorie>("/admin/categories", {
       method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  modifierCategorie: (
+    token: string,
+    id: string,
+    data: { nom?: string; description?: string },
+  ) =>
+    apiFetch<Categorie>(`/admin/categories/${id}`, {
+      method: "PATCH",
       token,
       body: JSON.stringify(data),
     }),
