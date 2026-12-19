@@ -202,7 +202,7 @@ export const authApi = {
     token: string,
     data: { ancienMotDePasse: string; nouveauMotDePasse: string },
   ) =>
-    apiFetch<{ message: string }>("/auth/mot-de-passe", {
+    apiFetch<{ message: string } & Partial<AuthResponse>>("/auth/mot-de-passe", {
       method: "PATCH",
       token,
       body: JSON.stringify(data),

@@ -1,6 +1,7 @@
 /** Cloudinary stocke les PDF en resource_type raw (sans extension dans l’URL). */
 export function isPreuvePdf(url: string): boolean {
-  return /\/raw\/upload\//i.test(url);
+  // upload = anciennes preuves publiques ; authenticated = preuves privées (URL signée)
+  return /\/raw\/(upload|authenticated)\//i.test(url);
 }
 
 /**

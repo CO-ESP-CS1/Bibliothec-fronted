@@ -191,7 +191,8 @@ export interface AccesLectureResponse {
   livreId: string;
   titre: string;
   format: LivreFormat;
-  lectureUrl: string;
+  /** Chemin API du flux PDF (JWT requis) — plus d’URL Cloudinary exposée. */
+  fichierUrl: string;
   expiresAt: string;
 }
 

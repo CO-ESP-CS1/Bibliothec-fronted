@@ -13,7 +13,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 
 function MotDePasseContent() {
-  const { token } = useAuth();
+  const { token, login } = useAuth();
   const isOnline = useOnlineStatus();
 
   const [ancien, setAncien] = useState("");
@@ -57,10 +57,15 @@ function MotDePasseContent() {
 
     setLoading(true);
     try {
-      await authApi.changerMotDePasse(token, {
+      const res = await authApi.changerMotDePasse(token, {
         ancienMotDePasse: ancien,
         nouveauMotDePasse: nouveau,
       });
+      // Le serveur invalide les anciennes sessions et renvoie un nouveau jeton.
+      if (res.accessToken && res.utilisateur) {
+        const remember = localStorage.getItem("bibliothec_remember") !== "false";
+        login({ accessToken: res.accessToken, utilisateur: res.utilisateur }, remember);
+      }
       setSuccess(true);
       setAncien("");
       setNouveau("");
