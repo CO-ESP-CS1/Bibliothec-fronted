@@ -7,7 +7,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { adminApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { AdminUtilisateur } from "@/lib/types";
-import { formatDateShort } from "@/lib/utils";
+import { formatDateShort, roleLabel } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 
 export default function AdminUtilisateursPage() {
@@ -20,7 +20,7 @@ export default function AdminUtilisateursPage() {
     const query = search.trim().toLowerCase();
     if (!query) return users;
     return users.filter((u) =>
-      [u.prenom, u.nom, u.email, u.role].join(" ").toLowerCase().includes(query),
+      [u.prenom, u.nom, u.email, roleLabel(u.role)].join(" ").toLowerCase().includes(query),
     );
   }, [users, search]);
 
@@ -68,7 +68,7 @@ export default function AdminUtilisateursPage() {
                 <td className="px-4 py-3 hidden sm:table-cell text-muted">{u.email}</td>
                 <td className="px-4 py-3">
                   <Badge className={u.role === "ADMIN" ? "bg-brand-navy/10 text-brand-navy dark:bg-brand-sun/15 dark:text-brand-sun" : "bg-primary/10 text-primary"}>
-                    {u.role}
+                    {roleLabel(u.role)}
                   </Badge>
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell text-muted">

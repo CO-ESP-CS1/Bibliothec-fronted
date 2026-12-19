@@ -21,12 +21,12 @@ export async function fetchPdfBuffer(
     headers,
   });
   if (!res.ok) {
-    throw new Error(`Impossible de charger le PDF (HTTP ${res.status})`);
+    throw new Error("Impossible de charger le livre. Réessayez dans un instant.");
   }
 
   const buffer = await res.arrayBuffer();
   if (format === "PDF" && !isPdfBuffer(buffer)) {
-    throw new Error("Le fichier reçu n'est pas un PDF valide");
+    throw new Error("Ce livre ne peut pas être affiché. Contactez-nous si le problème persiste.");
   }
   return buffer;
 }

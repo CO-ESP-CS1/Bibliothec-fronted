@@ -73,3 +73,7 @@ export function statutColor(statut: string): string {
 export function typePaiementLabel(type: string): string {
   return type === "EXTERNE" ? "Virement international" : "Mobile Money";
 }
+
+export function roleLabel(role: string) {
+  return role === "ADMIN" ? "Administrateur" : "Lecteur";
+}

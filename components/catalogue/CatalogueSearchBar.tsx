@@ -198,7 +198,7 @@ export function CatalogueSearchBar({
           <kbd className="rounded-md border border-border/70 bg-card px-1.5 py-0.5 font-mono text-[10px]">
             Ctrl K
           </kbd>{" "}
-          pour focus
+          pour rechercher
         </p>
       )}
     </form>

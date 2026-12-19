@@ -137,7 +137,7 @@ function SupprimerCompteContent() {
       <h1 className="font-serif text-3xl font-bold text-primary mb-2">Supprimer mon compte</h1>
       <p className="text-sm text-muted mb-8 leading-relaxed">
         Avant de continuer, prenez connaissance des conséquences sur votre accès et votre espace
-        personnel sur Bibliothèc.
+        personnel.
       </p>
 
       {!isOnline && (

@@ -23,7 +23,6 @@ function AchatStatutContent() {
   const [achat, setAchat] = useState<AchatStatutResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [simulating, setSimulating] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -58,23 +57,6 @@ function AchatStatutContent() {
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, [achat?.statut, achat?.typePaiement, refresh]);
-
-  async function handleSimuler() {
-    if (!token || !id) return;
-    setSimulating(true);
-    try {
-      await achatsApi.confirmerSimulation(token, id);
-      await refresh();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Simulation impossible (PAWAPAY_MODE=simulate requis)",
-      );
-    } finally {
-      setSimulating(false);
-    }
-  }
 
   if (loading) {
     return (
@@ -162,16 +144,9 @@ function AchatStatutContent() {
                 En attente de confirmation du paiement Mobile Money...
               </span>
             </Alert>
-            <Button
-              variant="accent"
-              className="w-full mb-2"
-              loading={simulating}
-              onClick={handleSimuler}
-            >
-              Simuler le paiement (mode dev)
-            </Button>
-            <p className="text-xs text-muted text-center">
-              Disponible uniquement si PAWAPAY_MODE=simulate sur le backend
+            <p className="text-sm text-muted text-center">
+              Validez le paiement sur votre téléphone en saisissant votre code Mobile
+              Money. Cette page se met à jour automatiquement.
             </p>
           </>
         )}

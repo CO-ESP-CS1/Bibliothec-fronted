@@ -70,7 +70,6 @@ export interface OperateursResponse {
   devise: string;
   operateurParDefaut: string;
   operateurs: OperateurPawapay[];
-  numerosTestSandbox: Record<string, string>;
 }
 
 export interface InitierAchatResponse {

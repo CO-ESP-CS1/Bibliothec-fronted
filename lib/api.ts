@@ -27,6 +27,9 @@ import type {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
 
+const MESSAGE_RESEAU =
+  "Connexion au service impossible. Vérifiez votre accès à internet et réessayez.";
+
 export function lectureFichierUrl(lectureToken: string): string {
   return `${API_URL}/lecture/fichier/${lectureToken}`;
 }
@@ -87,7 +90,14 @@ export async function apiFetch<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch (err) {
+    // Le navigateur dit « Failed to fetch » : message lisible, type conservé (voir isNetworkError).
+    if (err instanceof TypeError) throw new TypeError(MESSAGE_RESEAU);
+    throw err;
+  }
 
   if (!res.ok) {
     const { message, lockedUntil, remainingAttempts } = await parseError(res);
@@ -296,11 +306,6 @@ export const achatsApi = {
       { token, formData, ...options },
     ),
 
-  confirmerSimulation: (token: string, id: string) =>
-    apiFetch<{ traite: boolean; statut?: string; raison?: string }>(
-      `/achats/${id}/confirmer-simulation`,
-      { method: "POST", token },
-    ),
 };
 
 // ——— Notifications ———

@@ -27,7 +27,7 @@ const ETAPES_AVANT_COMMANDE = [
   {
     titre: "5. Envoyer votre preuve sur le site",
     detail:
-      "Une fois le virement effectué, revenez sur Bibliothèque → « J’ai payé — soumettre la preuve » (ou « Paiements en attente »). Indiquez la référence bancaire, la banque utilisée, le montant, la date et joignez 1 ou 2 captures ou un PDF (max. 2 fichiers).",
+      "Une fois le virement effectué, revenez sur le site et cliquez sur « J’ai payé — soumettre la preuve » (ou « Paiements en attente »). Indiquez la référence bancaire, la banque utilisée, le montant, la date et joignez 1 ou 2 captures ou un PDF (max. 2 fichiers).",
   },
   {
     titre: "6. Attendre la validation (≈ 24 h)",

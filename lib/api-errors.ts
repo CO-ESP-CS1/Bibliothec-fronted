@@ -54,7 +54,11 @@ const VALIDATION_RULES: Array<{ pattern: RegExp; message: string }> = [
 ];
 
 function looksLikeTechnicalMessage(message: string): boolean {
-  return /must be|should not|longer than|shorter than|characters$/i.test(message);
+  return (
+    /must be|should not|should exist|longer than|shorter than|characters$/i.test(message) ||
+    /^(unauthorized|forbidden( resource)?|not found|bad request|conflict|internal server error|bad gateway|service unavailable|gateway timeout|payload too large|file too large)$/i.test(message) ||
+    /too many requests|throttler|^cannot (get|post|put|patch|delete) |failed to fetch|^[{<[]/i.test(message)
+  );
 }
 
 function mapSingleMessage(raw: string): string {
@@ -82,7 +86,7 @@ export function toUserFriendlyError(raw: string, status?: number): string {
   }
 
   if (status === 401) {
-    return "E-mail ou mot de passe incorrect.";
+    return "Votre session a expiré. Reconnectez-vous.";
   }
   if (status === 403) {
     return "Vous n'avez pas l'autorisation d'effectuer cette action.";
@@ -94,10 +98,13 @@ export function toUserFriendlyError(raw: string, status?: number): string {
     return "Cette action n'est pas possible dans l'état actuel.";
   }
   if (status === 429) {
-    return "Compte temporairement inaccessible. Patientez avant de réessayer.";
+    return "Trop de tentatives. Patientez un instant avant de réessayer.";
   }
   if (status === 400) {
     return "Les informations saisies ne sont pas valides. Vérifiez le formulaire.";
+  }
+  if (status === 413) {
+    return "Le fichier est trop volumineux.";
   }
   if (status && status >= 500) {
     return "Le service est momentanément indisponible. Réessayez dans un instant.";

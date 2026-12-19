@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/use-online-status";
-import { formatDate } from "@/lib/utils";
+import { formatDate, roleLabel } from "@/lib/utils";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 
@@ -59,7 +59,7 @@ function ProfilContent() {
       {!isOnline && (
         <Alert variant="warning" className="mb-6">
           Mode hors ligne — certaines actions nécessitent une connexion internet.
-          {isOfflineSession && " Vos informations de profil sont affichées depuis la mémoire locale."}
+          {isOfflineSession && " Vos informations de profil affichées sont celles enregistrées sur cet appareil."}
         </Alert>
       )}
 
@@ -71,7 +71,7 @@ function ProfilContent() {
           <div>
             <h2 className="text-xl font-semibold">{user.prenom} {user.nom}</h2>
             <p className="text-muted text-sm">{user.email}</p>
-            <Badge className="mt-2 bg-primary/10 text-primary">{user.role}</Badge>
+            <Badge className="mt-2 bg-primary/10 text-primary">{roleLabel(user.role)}</Badge>
           </div>
         </div>
         {user.createdAt && (
@@ -127,8 +127,7 @@ function ProfilContent() {
         {isAdmin ? (
           <Alert variant="info" className="mt-3">
             Les comptes <strong>administrateur</strong> ne peuvent pas être supprimés depuis
-            l&apos;application. Connectez-vous avec un compte lecteur (<code className="text-xs">USER</code>)
-            pour tester cette fonctionnalité, ou contactez l&apos;équipe technique.
+            l&apos;application.
           </Alert>
         ) : (
           <>

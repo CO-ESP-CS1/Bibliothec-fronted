@@ -54,7 +54,7 @@ export function PurchaseModal({ livre, onClose }: PurchaseModalProps) {
         .then(setCoords)
         .catch(() =>
           setError(
-            "Coordonnées bancaires indisponibles. Contactez le support.",
+            "Le virement international est momentanément indisponible. Contactez-nous.",
           ),
         );
     }
@@ -235,8 +235,8 @@ export function PurchaseModal({ livre, onClose }: PurchaseModalProps) {
             <Alert variant="info">
               Votre commande sera en <strong>attente de paiement</strong> jusqu&apos;à
               réception et validation de votre virement. Délai habituel :{" "}
-              <strong>24 h</strong>. Aucune inquiétude — nous vous notifierons par
-              e-mail et sur le site.
+              <strong>24 h</strong>. Aucune inquiétude — vous recevrez une
+              notification sur le site.
             </Alert>
 
             <p className="text-sm font-medium text-foreground">
@@ -247,26 +247,32 @@ export function PurchaseModal({ livre, onClose }: PurchaseModalProps) {
             </p>
 
             {!coords ? (
-              <div className="flex justify-center py-6">
-                <Spinner />
-              </div>
+              !error && (
+                <div className="flex justify-center py-6">
+                  <Spinner />
+                </div>
+              )
             ) : (
               <div className="rounded-xl border border-border bg-background/50 p-4 text-sm space-y-2">
                 <p>
                   <span className="text-muted">Bénéficiaire :</span>{" "}
                   {coords.beneficiaire}
                 </p>
-                <p>
-                  <span className="text-muted">Banque :</span> {coords.nomBanque}
-                </p>
+                {coords.nomBanque && (
+                  <p>
+                    <span className="text-muted">Banque :</span> {coords.nomBanque}
+                  </p>
+                )}
                 <p>
                   <span className="text-muted">IBAN :</span>{" "}
                   <span className="font-mono text-xs break-all">{coords.iban}</span>
                 </p>
-                <p>
-                  <span className="text-muted">BIC / SWIFT :</span>{" "}
-                  {coords.bicSwift}
-                </p>
+                {coords.bicSwift && (
+                  <p>
+                    <span className="text-muted">BIC / SWIFT :</span>{" "}
+                    {coords.bicSwift}
+                  </p>
+                )}
                 {coords.instructions && (
                   <p className="text-muted text-xs pt-1">{coords.instructions}</p>
                 )}

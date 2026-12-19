@@ -19,7 +19,7 @@ export const ARCHIVE_LIVRE_MODAL = {
 export const ARCHIVE_LIVRE_GUIDE = {
   title: "Archiver un livre : ce qu'il faut savoir",
   intro:
-    "L'archivage sert à retirer un titre de la vente sans supprimer les données ni pénaliser les lecteurs qui l'ont déjà acquis. C'est une action réversible côté base (soft delete) : vous pouvez vous appuyer sur l'équipe technique si un titre doit être republié plus tard.",
+    "L'archivage sert à retirer un titre de la vente sans supprimer les données ni pénaliser les lecteurs qui l'ont déjà acquis. C'est une action réversible : vous pouvez republier le titre à tout moment.",
   reassurance:
     "Vous n'avez rien à craindre en archivant un livre lorsque vous souhaitez simplement qu'il ne soit plus proposé à l'achat.",
   sections: [

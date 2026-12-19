@@ -27,16 +27,20 @@ export function CoordonneesBancairesCard({
       <p>
         <span className="text-muted">Bénéficiaire :</span> {coords.beneficiaire}
       </p>
-      <p>
-        <span className="text-muted">Banque :</span> {coords.nomBanque}
-      </p>
+      {coords.nomBanque && (
+        <p>
+          <span className="text-muted">Banque :</span> {coords.nomBanque}
+        </p>
+      )}
       <p>
         <span className="text-muted">IBAN :</span>{" "}
         <span className="font-mono text-xs break-all">{coords.iban}</span>
       </p>
-      <p>
-        <span className="text-muted">BIC / SWIFT :</span> {coords.bicSwift}
-      </p>
+      {coords.bicSwift && (
+        <p>
+          <span className="text-muted">BIC / SWIFT :</span> {coords.bicSwift}
+        </p>
+      )}
       {coords.adresseBanque && (
         <p>
           <span className="text-muted">Adresse :</span> {coords.adresseBanque}

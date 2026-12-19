@@ -176,8 +176,8 @@ export default function AdminNouveauLivrePage() {
           <div className="rounded-xl border border-border bg-background px-4 py-3 text-sm">
             <p className="font-medium text-foreground">
               {phase === "upload"
-                ? `Envoi du fichier vers le serveur… ${uploadPercent}%`
-                : "Fichier reçu — envoi vers Cloudinary et enregistrement…"}
+                ? `Envoi du fichier… ${uploadPercent}%`
+                : "Fichier reçu — enregistrement en cours…"}
             </p>
             <div className="mt-2 h-2 rounded-full bg-border overflow-hidden">
               <div
@@ -190,7 +190,7 @@ export default function AdminNouveauLivrePage() {
             </div>
             <p className="mt-2 text-xs text-muted">
               Ne fermez pas cette page. Un PDF volumineux peut prendre 1 à 2 minutes
-              (réseau Wi‑Fi + Cloudinary).
+              selon votre connexion.
             </p>
           </div>
         )}
