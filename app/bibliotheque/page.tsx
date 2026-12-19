@@ -255,7 +255,10 @@ function BibliothequeContent() {
 
   function handleLireOffline(livreId: string) {
 
-    router.push(`/lecture/hors-ligne/${livreId}`);
+    const url = `/lecture/hors-ligne?livreId=${encodeURIComponent(livreId)}`;
+    // Sans connexion, la navigation interne échouerait : on ouvre la page en cache.
+    if (isOnline) router.push(url);
+    else window.location.assign(url);
 
   }
 

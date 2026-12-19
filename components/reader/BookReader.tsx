@@ -42,6 +42,8 @@ export function BookReader({
   const [caching, setCaching] = useState(false);
   const [cached, setCached] = useState(false);
   const [error, setError] = useState("");
+  // Valeurs simples : `meta` est recréé à chaque rendu du parent et relancerait le chargement.
+  const { titre, format, livreId, achatId, userId } = meta;
 
   const canShowPdf =
     meta.format === "PDF" &&
@@ -68,15 +70,15 @@ export function BookReader({
         const pdfCopy = buffer.slice(0);
         setPdfData(pdfCopy);
 
-        if (meta.format === "PDF") {
+        if (format === "PDF") {
           setCaching(true);
           try {
             await saveOfflineBook({
-              userId: meta.userId,
-              livreId: meta.livreId,
-              achatId: meta.achatId,
-              titre: meta.titre,
-              format: meta.format,
+              userId,
+              livreId,
+              achatId,
+              titre,
+              format,
               pdfData: buffer.slice(0),
             });
             setCached(true);
@@ -99,7 +101,7 @@ export function BookReader({
     return () => {
       cancelled = true;
     };
-  }, [loadPdf, meta, streamUrl]);
+  }, [loadPdf, streamUrl, titre, format, livreId, achatId, userId]);
 
   return (
     <div

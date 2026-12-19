@@ -4,18 +4,27 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function OfflineFallbackPage() {
   const { user, loading } = useAuth();
+  const [redirection, setRedirection] = useState(true);
 
   useEffect(() => {
-    if (!loading && user) {
+    if (loading) return;
+    // Cette page s'affiche à l'adresse demandée. Si c'est déjà Ma bibliothèque (ou
+    // le lecteur) qui manque, rediriger rechargerait la page en boucle.
+    const { pathname } = window.location;
+    const dejaEssaye =
+      pathname.startsWith("/bibliotheque") || pathname.startsWith("/lecture");
+    if (user && !dejaEssaye) {
       window.location.replace("/bibliotheque");
+    } else {
+      setRedirection(false);
     }
   }, [loading, user]);
 
-  if (loading || user) {
+  if (loading || redirection) {
     return (
       <div className="max-w-lg mx-auto px-4 py-20 text-center">
         <p className="text-muted">Chargement…</p>

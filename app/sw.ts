@@ -25,6 +25,10 @@ const pdfWorkerCache = new CacheFirst({
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
+  precacheOptions: {
+    // /lecture/hors-ligne?livreId=… doit retrouver la page en cache.
+    ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^livreId$/],
+  },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: false,
